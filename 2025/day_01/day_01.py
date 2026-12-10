@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../utils"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../utils'))
 
 from aoc_base import BaseDay
 import math
@@ -19,7 +19,7 @@ class Day01(BaseDay):
             direction = line[0]
             turns = int(line[1:])
 
-            if direction == "L":
+            if direction == 'L':
                 turns *= -1
 
             prev = dial
@@ -48,4 +48,4 @@ class Day01(BaseDay):
 
 
 if __name__ == '__main__':
-    Day01.main("AoC 2025 day 1")
+    Day01.main('AoC 2025 day 1')

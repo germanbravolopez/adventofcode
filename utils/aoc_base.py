@@ -10,7 +10,7 @@ Usage example in a day script (2026/day_01/day_01.py):
 
     import sys
     import os
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../utils"))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../utils'))
 
     from aoc_base import BaseDay
 
@@ -26,7 +26,7 @@ Usage example in a day script (2026/day_01/day_01.py):
             return 0
 
     if __name__ == '__main__':
-        Day01.main("AoC 2026 day 1")
+        Day01.main('AoC 2026 day 1')
 
 The input file is looked up next to the script that constructed BaseDay, so
 it is found even when the script is invoked from another working directory.

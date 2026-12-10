@@ -4,7 +4,7 @@ num_galaxies = 0
 for line in open('input.txt').readlines():
     row = []
     for char in line.strip():
-        if char == "#":
+        if char == '#':
             row.append(num_galaxies)
             num_galaxies += 1
         else:
@@ -14,7 +14,7 @@ for line in open('input.txt').readlines():
 exp_galaxy = []
 for row in initial_galaxy:
     exp_galaxy.append(row)
-    if all([char == "." for char in row]):
+    if all([char == '.' for char in row]):
         exp_galaxy.append(row)
 
 # Expand galaxy
@@ -23,7 +23,7 @@ exp_galaxy = [[] for _ in galaxy]
 for idy in range(len(galaxy[0])):
     for idx in range(len(galaxy)):
         exp_galaxy[idx].append(galaxy[idx][idy])
-    if all([galaxy[idx][idy] == "." for idx in range(len(galaxy))]):
+    if all([galaxy[idx][idy] == '.' for idx in range(len(galaxy))]):
         for idx in range(len(galaxy)):
             exp_galaxy[idx].append(galaxy[idx][idy])
 
@@ -31,7 +31,7 @@ for idy in range(len(galaxy[0])):
 galaxies_positions = {exp_galaxy[idx][idy]: (idx, idy)
     for idx in range(len(exp_galaxy))
     for idy in range(len(exp_galaxy[0]))
-    if exp_galaxy[idx][idy] != "."
+    if exp_galaxy[idx][idy] != '.'
 }
 
 pairs = [(i, j) for i in range(num_galaxies) for j in range(i, num_galaxies) if i < j]
@@ -47,7 +47,7 @@ galaxies_positions = {
     initial_galaxy[idx][idy]: (idx, idy)
     for idx in range(len(initial_galaxy))
     for idy in range(len(initial_galaxy[0]))
-    if initial_galaxy[idx][idy] != "."
+    if initial_galaxy[idx][idy] != '.'
 }
 pairs = [(i, j) for i in range(num_galaxies) for j in range(i, num_galaxies) if i < j]
 empty_rows = [idx for idx, row in enumerate(initial_galaxy)

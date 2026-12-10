@@ -4,8 +4,8 @@ INPUT_FILE_PATH = 'input.txt'
 START_WF = 'in'
 ACCEPT = 'A'
 REJECT = 'R'
-GREATER = ">"
-LESS = "<"
+GREATER = '>'
+LESS = '<'
 
 
 # MyParts format: each objet has attributes: {x, m, a, s, status}
@@ -18,7 +18,7 @@ class MyParts:
         self.status = None  # Initially, the acceptance status is set to None
 
     def __str__(self):
-        return f"x: {self.x}, m: {self.m}, a: {self.a}, s: {self.s}, status: {self.status}"
+        return f'x: {self.x}, m: {self.m}, a: {self.a}, s: {self.s}, status: {self.status}'
 
     def set_status(self, status):
         if status in ['A', 'R']:

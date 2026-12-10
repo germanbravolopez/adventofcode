@@ -94,8 +94,8 @@ print(d)
 # twitter_search('@obama', retweets=False, numtweets=20, popular=True)
 
 # clearer to use names tuples; can be used to return tuples
-# can also have namedtuple("Point", ["x", y"])
-Point = namedtuple("Point", "x y")
+# can also have namedtuple('Point', ['x', y"])
+Point = namedtuple('Point', 'x y')
 print(Point(2, 4))
 
 # unpack sequence
@@ -142,7 +142,7 @@ match s[0]:
     case 'b': print('b matched')
     # Other cases
     case _:
-        print(f"Other: {s}")
+        print(f'Other: {s}')
 
 
 class Color(Enum):
@@ -154,9 +154,9 @@ class Color(Enum):
 c = Color.GREEN
 match c:
     case Color.RED:
-        print("I see red!")
+        print('I see red!')
     case Color.GREEN:
-        print("Grass is green")
+        print('Grass is green')
     case Color.BLUE:
         print("I'm feeling the blues :(")
 

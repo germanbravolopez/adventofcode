@@ -8,7 +8,7 @@ def get_poker_strength(hand, jokers):
     if jokers:
         add_count_jokers = 0
         for index, (char, cnt) in enumerate(char_cnt.items()):
-            if char == "J":
+            if char == 'J':
                 add_count_jokers += cnt
                 char_cnt[char] = 0
 
@@ -51,9 +51,9 @@ def solve_camel_cards(data, jokers, debug):
     # Sort per highest card inside of each group
     listed_grouped_data = [[grouped_data[i+sum(hands_strength_cnt[0:group_idx])] for i in range(hands_strength_cnt[group_idx])] for group_idx in range(len(hands_strength_cnt))]
     if jokers:
-        partial_sort_key = partial(highest_card_sort_key, char_order="J23456789TQKA")
+        partial_sort_key = partial(highest_card_sort_key, char_order='J23456789TQKA')
     else:
-        partial_sort_key = partial(highest_card_sort_key, char_order="23456789TJQKA")
+        partial_sort_key = partial(highest_card_sort_key, char_order='23456789TJQKA')
     sorted_grouped_data = [sorted(listed_grouped_data[group], key=partial_sort_key) for group in range(len(listed_grouped_data))]
 
     # Flatten the list of sublists into a list of lists

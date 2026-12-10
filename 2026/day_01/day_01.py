@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../utils"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../utils'))
 
 from aoc_base import BaseDay
 import math
@@ -24,7 +24,7 @@ class Day01(BaseDay):
         if self.debug:
             print(ids)
             for place, (key, count) in enumerate(top_three, start=1):
-                print(f"Top {place}: {key}, count: {count}")
+                print(f'Top {place}: {key}, count: {count}')
 
         return int(top_three[0][0]) * int(top_three[1][0]) * int(top_three[2][0])
 
@@ -33,4 +33,4 @@ class Day01(BaseDay):
 
 
 if __name__ == '__main__':
-    Day01.main("AoC 2026 day 1")
+    Day01.main('AoC 2026 day 1')

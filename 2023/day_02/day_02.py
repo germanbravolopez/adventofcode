@@ -7,22 +7,22 @@ def check_sets(set_list): # P1
         count = int(set_list[2*i])
         color = set_list[2*i+1]
         # count per color
-        if color == "red":
+        if color == 'red':
             red_current += count
-        elif color == "green":
+        elif color == 'green':
             green_current += count
-        elif color == "blue":
+        elif color == 'blue':
             blue_current += count
     return red_current <= red_count and green_current <= green_count and blue_current <= blue_count
 
 def is_possible(game_line): # P1
     # Split the line into subsets
-    game_sets = game_line.split(";")
+    game_sets = game_line.split(';')
 
     for game_set in game_sets:
         set_list = game_set.split()
         for i in range(len(set_list)):
-            set_list[i] = set_list[i].replace(",", "")
+            set_list[i] = set_list[i].replace(',', '')
         if not check_sets(set_list):
             return False
     return True
@@ -34,22 +34,22 @@ def get_min_cubes(set_list): # P2
         count = int(set_list[2*i])
         color = set_list[2*i+1]
 
-        if color == "red":
+        if color == 'red':
             red += count
-        elif color == "green":
+        elif color == 'green':
             green += count
-        elif color == "blue":
+        elif color == 'blue':
             blue += count
     return red, green, blue
 
 def find_min_cubes(game_line): # P2
-    game_sets = game_line.split(";")
+    game_sets = game_line.split(';')
     min_red_cube, min_green_cube, min_blue_cube = 0, 0, 0
 
     for game_set in game_sets:
         set_list = game_set.split()
         for i in range(len(set_list)):
-            set_list[i] = set_list[i].replace(",", "")
+            set_list[i] = set_list[i].replace(',', '')
 
         current_red, current_green, current_blue = get_min_cubes(set_list)
 
@@ -67,8 +67,8 @@ def solve_puzzle(input_lines):
     sum_of_powers = 0
 
     for line in input_lines:
-        parts = line.split(": ")
-        game_id = parts[0].replace("Game ", "")
+        parts = line.split(': ')
+        game_id = parts[0].replace('Game ', '')
         game_contents = parts[1]
 
         # Part 1

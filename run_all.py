@@ -41,7 +41,7 @@ def print_results(expected, calculated, part):
 
 
 def parse_result(result, day, year):
-    with open(f"{year}/results.txt") as file:
+    with open(f'{year}/results.txt') as file:
         results = [[int(item) for item in r.split(',')] for r in file.read().splitlines()]
 
     output_parts = result.stdout.split()
@@ -75,9 +75,9 @@ def parse_result(result, day, year):
 
 def run_script(year, day):
     """Runs the specified script for the given year and day."""
-    print(f"Running {day} from year {year}...")
+    print(f'Running {day} from year {year}...')
     if not os.path.exists(os.path.join(os.getcwd(), year, day, day + '.py')):
-        print(f"\tScript {day}.py not found in {year}/{day}/")
+        print(f'\tScript {day}.py not found in {year}/{day}/')
         return
     # use the same python interpreter that is running this script
     result = subprocess.run([sys.executable, os.path.join(os.getcwd(), year, day, day + '.py')],
@@ -107,7 +107,7 @@ def execute_scripts(args):
 
 if __name__ == '__main__':
     if sys.version_info < (3, 5, 0):
-        sys.stderr.write("You need python 3.5 or later to run this script\n")
+        sys.stderr.write('You need python 3.5 or later to run this script\n')
         sys.exit(1)
 
     try:
@@ -115,5 +115,5 @@ if __name__ == '__main__':
 
     except Exception as e:
         if not isinstance(e, SystemExit):
-            print(f"An exception occurred: {e}")
+            print(f'An exception occurred: {e}')
             traceback.print_exc()

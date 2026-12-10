@@ -8,7 +8,7 @@ data_url = 'https://centrocomercio.sierranevada.es/tienda-invierno'
 # Create a session
 session = requests.Session()
 username = 'gebralo@hotmail.com'
-password = input("Enter your password: ")
+password = input('Enter your password: ')
 
 # Prepare the payload for login
 payload = { 'username': username, 'password': password }
@@ -22,7 +22,7 @@ with open('login_response_log.txt', 'w', encoding='utf-8') as file:
     file.write(response.text)
 
 if response.ok:
-    print("Login successful!")
+    print('Login successful!')
 
     # Now access the user-specific content
     data_response = session.get(data_url, headers=headers)
@@ -36,8 +36,8 @@ if response.ok:
         text = soup.get_text()
         with open(filename, 'w', encoding='utf-8') as file:
             file.write(text)
-        print(f"Text from {data_url} has been saved to {filename}")
+        print(f'Text from {data_url} has been saved to {filename}')
     else:
-        print("Failed to retrieve user-specific content.")
+        print('Failed to retrieve user-specific content.')
 else:
-    print("Login failed. Check your credentials.")
+    print('Login failed. Check your credentials.')

@@ -24,7 +24,7 @@ def process_sequences_from_file(file_path, next_value):
         sequence = [int(x) for x in line.strip().split()]
         next_values.append(predict_next_value(sequence, next_value))
 
-        #print(f"Sequence: {sequence}, Predicted next value: {next_values[-1]}")
+        #print(f'Sequence: {sequence}, Predicted next value: {next_values[-1]}')
     print(sum(next_values))
 
 
