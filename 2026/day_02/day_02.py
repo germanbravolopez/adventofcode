@@ -10,13 +10,26 @@ class Day02(BaseDay):
         super().__init__(year=2026, day=2, **kwargs)
 
         self.code = 'roygbv'
+        self.current_index = 0
 
     def part1(self, data, reverse=True):
+        distance = 0
+        for _, char in enumerate(data[0]):
+            if self.debug:
+                print(f'current_index: {self.current_index}, char: {char}, char_index: {self.code.index(char)}')
 
-        if self.debug:
-            for idx, char in enumerate(data[0]):
-                print(f'idx: {idx}, char: {char}')
-        return 0
+            updated_distance = (self.code.index(char) - self.current_index) % len(self.code)
+            if updated_distance != 0:
+                distance += updated_distance
+            else:
+                distance += len(self.code)
+
+            if self.debug:
+                print(f'distance: {distance}')
+
+            self.current_index = self.code.index(char)
+
+        return distance
 
     def part2(self, data):
         return 0
