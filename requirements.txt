@@ -1,0 +1,4 @@
+# Third-party packages imported by the solutions (installed by the regression workflow)
+matplotlib
+networkx
+numpy
