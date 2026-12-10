@@ -32,7 +32,14 @@ class Day02(BaseDay):
         return distance
 
     def part2(self, data):
-        return 0
+        self.current_index = 0
+        max_distance_code = 'rvbgyo'
+
+        sorted_data = sorted(data[0], key=lambda x: max_distance_code.index(x))
+        if self.debug:
+            print(f'sorted_data: {sorted_data}')
+        distance = self.part1([sorted_data])
+        return distance
 
 
 if __name__ == '__main__':
