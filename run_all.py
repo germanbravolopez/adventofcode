@@ -35,74 +35,102 @@ def cmdline_args():
     return p.parse_args()
 
 
-def print_results(expected, calculated, part):
-    print(f'\t[{part}] expected output:\t{expected}')
-    print(f'\t[{part}] calculated output:\t{calculated}')
+PASSED, FAILED, UNFINISHED = 'passed', 'failed', 'unfinished'
+
+# On GitHub Actions, also emit workflow commands so warnings and errors are annotated in the run summary.
+IN_CI = os.environ.get('GITHUB_ACTIONS') == 'true'
 
 
-def parse_result(result, day, year):
-    with open(f'{year}/results.txt') as file:
-        results = [[int(item) for item in r.split(',')] for r in file.read().splitlines()]
-
-    output_parts = result.stdout.split()
-
-    if result.returncode == 0 and output_parts:
-        if len(output_parts) in {1, 2} and all(part.isdigit() for part in output_parts):
-            if len(output_parts) == 2:
-                result_p1, result_p2 = (output_parts[0], output_parts[1])
-            else:
-                result_p1, result_p2 = (output_parts[0], None)
-
-            if result_p2 is not None:
-                if results[day - 1][0] == int(result_p1) and results[day - 1][1] == int(result_p2):
-                    print(f'\t[Passed] results: {results[day - 1][0]}, {results[day - 1][1]}')
-                else:
-                    print_results(results[day - 1][0], result_p1, 'P1')
-                    print_results(results[day - 1][1], result_p2, 'P2')
-            else:
-                if results[day - 1][0] == int(result_p1):
-                    print(f'\t[Partially passed] result: {results[day - 1][0]}')
-                    print(f'\tStill missing results for part 2...')
-                else:
-                    print_results(results[day - 1][0], result_p1, 'P1')
-        else:
-            print(f'\tPrint statement(s) from {year}/day_{day} cannot be parsed: "{output_parts[0]}"')
-    else:
-        print(f'\tError running day {day} in {year}. Exit code: {result.returncode}')
-        print(f'\tError output:', result.stderr.split())
-        print(f'\tScript output:', result.stdout.split())
+def report(status, year, day_dir, message):
+    print(f'\t[{status.capitalize()}] {message}')
+    if IN_CI and status != PASSED:
+        level = 'error' if status == FAILED else 'warning'
+        print(f'::{level} title={year} {day_dir}::{message}')
+    return status
 
 
-def run_script(year, day):
-    """Runs the specified script for the given year and day."""
-    print(f'Running {day} from year {year}...')
-    if not os.path.exists(os.path.join(os.getcwd(), year, day, day + '.py')):
-        print(f'\tScript {day}.py not found in {year}/{day}/')
-        return
+def load_expected(year):
+    """Return {day: (part1, part2)} from <year>/results.txt. A 0 means the answer is not recorded."""
+    expected = {}
+    path = os.path.join(year, 'results.txt')
+    if not os.path.exists(path):
+        return expected
+    with open(path) as file:
+        for day, line in enumerate(file.read().splitlines(), start=1):
+            if line.strip():
+                part1, part2 = (int(item) for item in line.split(','))
+                expected[day] = (part1, part2)
+    return expected
+
+
+def check_output(result, year, day_dir, expected_p1, expected_p2):
+    if result.returncode != 0:
+        error = result.stderr.strip().splitlines()
+        return report(FAILED, year, day_dir,
+                      f'exit code {result.returncode}: {error[-1] if error else "no error output"}')
+
+    output = result.stdout.split()
+    if not output or len(output) > 2 or not all(re.fullmatch(r'-?\d+', part) for part in output):
+        return report(FAILED, year, day_dir, f'output cannot be parsed: {output}')
+
+    calculated = [int(part) for part in output]
+    calculated_p2 = calculated[1] if len(calculated) == 2 else None
+
+    if expected_p2 == 0:
+        # Only part 1 is recorded (e.g. day 25, which has a single puzzle)
+        if calculated[0] == expected_p1:
+            return report(PASSED, year, day_dir, f'result: {expected_p1} (part 2 not recorded)')
+        return report(FAILED, year, day_dir, f'P1 expected {expected_p1}, got {calculated[0]}')
+
+    if calculated[0] == expected_p1 and calculated_p2 == expected_p2:
+        return report(PASSED, year, day_dir, f'results: {expected_p1}, {expected_p2}')
+    return report(FAILED, year, day_dir, f'expected {expected_p1}, {expected_p2}; got {calculated[0]}, {calculated_p2}')
+
+
+def run_script(year, day_dir, expected):
+    """Run one day's script and compare its output with results.txt. Returns the status."""
+    print(f'Running {day_dir} from year {year}...')
+    day = int(re.findall(r'\d+', day_dir)[0])
+    expected_p1, expected_p2 = expected.get(day, (0, 0))
+    script = os.path.join(os.getcwd(), year, day_dir, day_dir + '.py')
+
+    # A day with no recorded answer is unfinished: warn and skip it instead of failing
+    if expected_p1 == 0:
+        reason = 'no script' if not os.path.exists(script) else 'no answer recorded in results.txt'
+        return report(UNFINISHED, year, day_dir, f'day unfinished ({reason}), skipped')
+
+    if not os.path.exists(script):
+        return report(FAILED, year, day_dir, f'results.txt has an answer but {day_dir}.py is missing')
+
     # use the same python interpreter that is running this script
-    result = subprocess.run([sys.executable, os.path.join(os.getcwd(), year, day, day + '.py')],
-                            capture_output=True, text=True, cwd=os.path.join(os.getcwd(), year, day))
-    parse_result(result, int(re.findall(r'\d+', day)[0]), int(year))
+    result = subprocess.run([sys.executable, script],
+                            capture_output=True, text=True, cwd=os.path.join(os.getcwd(), year, day_dir))
+    return check_output(result, year, day_dir, expected_p1, expected_p2)
+
+
+def day_dirs(year):
+    return sorted(d for d in os.listdir(year)
+                  if os.path.isdir(os.path.join(os.getcwd(), year, d)) and d.startswith('day'))
 
 
 def execute_scripts(args):
+    """Run the selected days and return the list of statuses."""
     if args.all:
         # Only consider directories whose names are numeric year values (e.g. '2015', '2024')
         years = sorted([y for y in os.listdir() if os.path.isdir(os.path.join(os.getcwd(), y)) and y.isdigit()], key=int)
-        for year in years:
-            days = [d for d in os.listdir(year) if os.path.isdir(os.path.join(os.getcwd(), year, d))
-                    and d.startswith('day')]
-            for day in days:
-                run_script(year, day)
     else:
-        if hasattr(args, 'day_provided') and args.day_provided:
-            day = f'day_{args.day:02}'
-            run_script(str(args.year), day)
+        years = [str(args.year)]
+
+    statuses = []
+    for year in years:
+        expected = load_expected(year)
+        if not args.all and getattr(args, 'day_provided', False):
+            days = [f'day_{args.day:02}']
         else:
-            days = [d for d in os.listdir(str(args.year)) if os.path.isdir(os.path.join(os.getcwd(), str(args.year), d))
-                    and d.startswith('day')]
-            for day in days:
-                run_script(str(args.year), day)
+            days = day_dirs(year)
+        for day_dir in days:
+            statuses.append(run_script(year, day_dir, expected))
+    return statuses
 
 
 if __name__ == '__main__':
@@ -111,9 +139,12 @@ if __name__ == '__main__':
         sys.exit(1)
 
     try:
-        execute_scripts(cmdline_args())
-
+        statuses = execute_scripts(cmdline_args())
     except Exception as e:
-        if not isinstance(e, SystemExit):
-            print(f'An exception occurred: {e}')
-            traceback.print_exc()
+        print(f'An exception occurred: {e}')
+        traceback.print_exc()
+        sys.exit(1)
+
+    passed, failed, unfinished = (statuses.count(s) for s in (PASSED, FAILED, UNFINISHED))
+    print(f'\nSummary: {passed} passed, {failed} failed, {unfinished} unfinished')
+    sys.exit(1 if failed else 0)
