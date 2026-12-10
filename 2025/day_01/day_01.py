@@ -6,9 +6,8 @@ from aoc_base import BaseDay
 import math
 
 class Day01(BaseDay):
-    def __init__(self, dial_start: int = None, year: int = None, day: int = None,
-                 script_file: str = None, **kwargs):
-        super().__init__(year=year, day=day, script_file=script_file, **kwargs)
+    def __init__(self, dial_start: int = 50, year: int = None, day: int = None, **kwargs):
+        super().__init__(year=2025, day=1, **kwargs)
         self.dial_start = int(dial_start)
 
 
@@ -49,4 +48,4 @@ class Day01(BaseDay):
 
 
 if __name__ == '__main__':
-    Day01(dial_start=50, year=2025, day=1, script_file=__file__).run(suppress_timings = True)
+    Day01.main("AoC 2025 day 1")

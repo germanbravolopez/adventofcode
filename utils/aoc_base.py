@@ -6,11 +6,18 @@ common parsing helpers (ints, grids), timing and a simple run() method that
 prints part outputs. Day scripts should import BaseDay and subclass it,
 overriding part1() and part2().
 
-Usage example in a day script (2025/day_01/day_01.py):
+Usage example in a day script (2026/day_01/day_01.py):
+
+    import sys
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../utils"))
 
     from aoc_base import BaseDay
 
     class Day01(BaseDay):
+        def __init__(self, year: int = None, day: int = None, **kwargs):
+            super().__init__(year=2026, day=1, **kwargs)
+
         def part1(self, data):
             # data is the list of lines by default
             return len(data)
@@ -19,19 +26,35 @@ Usage example in a day script (2025/day_01/day_01.py):
             return 0
 
     if __name__ == '__main__':
-        Day01(year=2025, day=1, script_file=__file__).run()
+        Day01.main("AoC 2026 day 1")
 
-The BaseDay constructor requires the script file path (pass __file__) so
-that input files can be found reliably even when the script is invoked from
-another current working directory.
+The input file is looked up next to the script that constructed BaseDay, so
+it is found even when the script is invoked from another working directory.
+Pass script_file explicitly only to override that.
 """
 from __future__ import annotations
 
 import argparse
+import inspect
 import os
 import time
 import re
 from typing import List, Optional, Any
+
+
+def _caller_file() -> Optional[str]:
+    """Return the file of the first stack frame outside this module.
+
+    That is the day script that constructed BaseDay (or a subclass of it),
+    so input files are found next to the script without passing __file__.
+    """
+    frame = inspect.currentframe()
+    try:
+        while frame is not None and frame.f_code.co_filename == __file__:
+            frame = frame.f_back
+        return frame.f_code.co_filename if frame is not None else None
+    finally:
+        del frame
 
 
 class BaseDay:
@@ -39,7 +62,8 @@ class BaseDay:
 
     Parameters
     - year, day: integers identifying the puzzle
-    - script_file: path to the day script (pass __file__ usually)
+    - script_file: path to the day script; defaults to the file that
+      constructed the object, so callers normally omit it
     - input_name: filename inside the day folder (default 'input.txt')
     - input_lines: optional pre-loaded lines (bypass file loading)
     - debug: if True, subclasses may print extra diagnostics
@@ -51,9 +75,12 @@ class BaseDay:
         self.year = int(year)
         self.day = int(day)
         self.input_name = input_name
-        self.script_file = script_file
         self._input_lines = input_lines
         self.debug = debug
+
+        if script_file is None:
+            script_file = _caller_file()
+        self.script_file = script_file
 
         if script_file is not None:
             self.script_dir = os.path.dirname(os.path.abspath(script_file))
@@ -67,6 +94,15 @@ class BaseDay:
         parser = argparse.ArgumentParser(description=description)
         parser.add_argument('--debug', action='store_true', help='print debug output')
         return parser.parse_args()
+
+    @classmethod
+    def main(cls, description: Optional[str] = None) -> None:
+        """Entry point for a day script: parse the CLI, then run the day.
+
+        Subclasses call this from their __main__ block.
+        """
+        args = cls.parse_cli(description)
+        cls(debug=args.debug).run()
 
     @property
     def input_path(self) -> str:
@@ -110,15 +146,13 @@ class BaseDay:
     def part2(self, data: Any) -> Any:
         raise NotImplementedError()
 
-    def run(self, data: Optional[Any] = None, suppress_timings: bool = False) -> None:
-        """Run parts and print results with optional timings.
+    def run(self, data: Optional[Any] = None) -> None:
+        """Run parts and print results, plus a timing line when debug is on.
 
         By default `data` is the list of input lines (stripped).
 
         Parameters
         - data: optional pre-parsed data to pass to part1/part2
-        - suppress_timings: if True, the timing line will not be printed
-          (useful when a caller/runner expects only the two result lines).
         """
         if data is None:
             data = self.read_lines()
@@ -140,7 +174,7 @@ class BaseDay:
 
         print(p1)
         print(p2)
-        if not suppress_timings:
+        if self.debug:
             print(f'# timings: p1={t1-t0:.4f}s p2={t2-t1:.4f}s')
 
 
