@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.append(os.path.relpath("../../2025"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../utils"))
 
 from aoc_base import BaseDay
 import math
