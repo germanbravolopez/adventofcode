@@ -6,11 +6,6 @@ from aoc_base import BaseDay
 import math
 
 class Day01(BaseDay):
-    def __init__(self, year: int = None, day: int = None,
-                 script_file: str = None, **kwargs):
-        self.debug = kwargs.pop("debug", False)
-        super().__init__(year=year, day=day, script_file=script_file, **kwargs)
-
     def count(self, lst):
         cnt = {}
         for x in lst:
@@ -35,4 +30,5 @@ class Day01(BaseDay):
 
 
 if __name__ == '__main__':
-    Day01(year=2025, day=1, script_file=__file__, debug=False).run(suppress_timings = True)
+    args = BaseDay.parse_cli("AoC 2026 day 1")
+    Day01(year=2026, day=1, script_file=__file__, debug=args.debug).run(suppress_timings=not args.debug)

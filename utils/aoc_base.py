@@ -27,6 +27,7 @@ another current working directory.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import time
 import re
@@ -41,21 +42,31 @@ class BaseDay:
     - script_file: path to the day script (pass __file__ usually)
     - input_name: filename inside the day folder (default 'input.txt')
     - input_lines: optional pre-loaded lines (bypass file loading)
+    - debug: if True, subclasses may print extra diagnostics
     """
 
     def __init__(self, year: int, day: int, script_file: Optional[str] = None,
-                 input_name: str = 'input.txt', input_lines: Optional[List[str]] = None):
+                 input_name: str = 'input.txt', input_lines: Optional[List[str]] = None,
+                 debug: bool = False):
         self.year = int(year)
         self.day = int(day)
         self.input_name = input_name
         self.script_file = script_file
         self._input_lines = input_lines
+        self.debug = debug
 
         if script_file is not None:
             self.script_dir = os.path.dirname(os.path.abspath(script_file))
         else:
             # fallback to cwd
             self.script_dir = os.getcwd()
+
+    @staticmethod
+    def parse_cli(description: Optional[str] = None) -> argparse.Namespace:
+        """Parse the standard day-script command line (--debug)."""
+        parser = argparse.ArgumentParser(description=description)
+        parser.add_argument('--debug', action='store_true', help='print debug output')
+        return parser.parse_args()
 
     @property
     def input_path(self) -> str:
